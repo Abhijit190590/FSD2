@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" type="X-icon" href="zidio1.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e9ecef;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            margin-bottom: 1rem;
+            color: #343a40;
+        }
+        .button {
+            background-color: #007bff;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            font-size: 1rem;
+        }
+        .button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        .job-listings, .applications, .statistics {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .application {
+            border: 1px solid #ddd;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            transition: box-shadow 0.3s;
+        }
+        .application:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .application button {
+            margin-left: 0.5rem;
+        }
+        .application button.shortlist {
+            background-color: #28a745;
+        }
+        .application button.reject {
+            background-color: #dc3545;
+        }
+        .application button.shortlist:hover {
+            background-color: #218838;
+        }
+        .application button.reject:hover {
+            background-color: #c82333;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        input[type="text"]:focus, textarea:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        .statistics {
+            display: flex;
+            justify-content: space-between;
+        }
+        .stat {
+            background-color: #007bff;
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            flex: 1;
+            margin: 0 0.5rem;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .statistics {
+                flex-direction: column;
+            }
+            .stat {
+                margin: 0.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Recruiter Dashboard</h1>
+        <button id="logoutBtn" class="button" style="position:absolute;top:24px;right:32px;background:#dc3545;z-index:10;">Logout <i class="fas fa-sign-out-alt"></i></button>
+    </div>
+
+    <!-- Profile Section -->
+    <div class="container" style="display:flex;align-items:center;gap:2rem;margin-bottom:2rem;box-shadow:0 2px 10px #007bff22;background:#f8faff;">
+        <img src="https://ui-avatars.com/api/?name=Recruiter&background=007bff&color=fff&size=96" alt="Profile" style="width:96px;height:96px;border-radius:50%;border:3px solid #007bff;box-shadow:0 2px 8px #007bff22;object-fit:cover;">
+        <div>
+            <h2 style="margin:0 0 0.5rem 0;">Welcome, <span style="color:#007bff;">Recruiter</span></h2>
+            <div style="color:#555;font-size:1.05em;">recruiter@email.com</div>
+            <div style="margin-top:0.5rem;">
+                <span style="background:#e9ecef;color:#007bff;padding:0.3em 0.8em;border-radius:12px;font-size:0.95em;">Premium Member</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="statistics">
+            <div class="stat">
+                <h3>Total Applications</h3>
+                <p>25</p>
+            </div>
+            <div class="stat">
+                <h3>Shortlisted Candidates</h3>
+                <p>10</p>
+            </div>
+            <div class="stat">
+                <h3>Rejected Candidates</h3>
+                <p>5</p>
+            </div>
+        </div>
+
+        <div class="job-listings">
+            <h2>Post Job/Internship Listings</h2>
+            <form id="jobForm">
+                <label for="jobTitle">Job Title:</label>
+                <input type="text" id="jobTitle" required>
+                <label for="jobDescription">Job Description:</label>
+                <textarea id="jobDescription" rows="4" required></textarea>
+                <button type="submit" class="button">Post Job</button>
+            </form>
+        </div>
+
+        <div class="applications">
+            <h2>View Applications</h2>
+            <div id="applications-list"></div>
+        </div>
+    </div>
+
+    <script>
+      // Theme Switcher (kept unchanged)
+      (function () {
+          const themeBtn = document.createElement('button');
+          themeBtn.textContent = '🌙';
+          themeBtn.title = 'Toggle Light/Dark Theme';
+          themeBtn.style.position = 'fixed';
+          themeBtn.style.bottom = '30px';
+          themeBtn.style.left = '30px';
+          themeBtn.style.zIndex = '1000';
+          themeBtn.style.background = '#fff';
+          themeBtn.style.color = '#007bff';
+          themeBtn.style.border = 'none';
+          themeBtn.style.borderRadius = '50%';
+          themeBtn.style.width = '40px';
+          themeBtn.style.height = '40px';
+          themeBtn.style.fontSize = '1.3rem';
+          themeBtn.style.cursor = 'pointer';
+          document.body.appendChild(themeBtn);
+          function setTheme(dark) {
+              document.body.style.background = dark ? '#181a1b' : '#e9ecef';
+              document.body.style.color = dark ? '#f1f1f1' : '#333';
+              themeBtn.textContent = dark ? '☀️' : '🌙';
+              localStorage.setItem('recruiterTheme', dark ? 'dark' : 'light');
+          }
+          themeBtn.onclick = () => setTheme(document.body.style.background !== 'rgb(24, 26, 27)');
+          if (localStorage.getItem('recruiterTheme') === 'dark') setTheme(true);
+      })();
+
+      // Toast Notification
+      function showToast(msg, color = '#007bff') {
+          let toast = document.getElementById('toast-msg');
+          if (!toast) {
+              toast = document.createElement('div');
+              toast.id = 'toast-msg';
+              toast.style.position = 'fixed';
+              toast.style.bottom = '30px';
+              toast.style.right = '30px';
+              toast.style.background = color;
+              toast.style.color = '#fff';
+              toast.style.padding = '1rem 2rem';
+              toast.style.borderRadius = '8px';
+              toast.style.fontWeight = 'bold';
+              toast.style.zIndex = '9999';
+              toast.style.boxShadow = '0 4px 16px #0002';
+              document.body.appendChild(toast);
+          }
+          toast.textContent = msg;
+          toast.style.display = 'block';
+          setTimeout(() => { toast.style.display = 'none'; }, 2500);
+      }
+
+      // --- Job Management ---
+      function renderJobs() {
+          fetch('/api/recruiter/jobs')
+              .then(res => res.json())
+              .then(jobs => {
+                  const jobSection = document.querySelector('.job-listings');
+                  let jobList = document.getElementById('job-list');
+                  if (!jobList) {
+                      jobList = document.createElement('div');
+                      jobList.id = 'job-list';
+                      jobSection.appendChild(jobList);
+                  }
+                  jobList.innerHTML = '';
+                  jobs.forEach(job => {
+                      const jobDiv = document.createElement('div');
+                      jobDiv.style.border = '1.5px solid #007bff';
+                      jobDiv.style.borderRadius = '7px';
+                      jobDiv.style.margin = '1rem 0';
+                      jobDiv.style.padding = '1rem';
+                      jobDiv.style.background = '#f8f9fa';
+                      jobDiv.innerHTML = `
+                          <strong>${job.title}</strong> <span style="color:#888;font-size:0.9em;">(Posted: ${job.posted})</span><br>
+                          <span>${job.description}</span><br>
+                          <button class="button edit-job" style="background:#ffc107;color:#333;">Edit</button>
+                          <button class="button delete-job" style="background:#dc3545;">Delete</button>
+                      `;
+                      const [editBtn, delBtn] = jobDiv.querySelectorAll('button');
+                      editBtn.onclick = () => editJob(job);
+                      delBtn.onclick = () => deleteJob(job.id);
+                      jobList.appendChild(jobDiv);
+                  });
+              });
+      }
+
+      function addJob(title, description) {
+          fetch('/api/recruiter/jobs', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title, description })
+          })
+              .then(res => res.json())
+              .then(() => {
+                  renderJobs();
+                  showToast('Job Posted!', '#007bff');
+              });
+      }
+
+      function editJob(job) {
+          document.getElementById('jobTitle').value = job.title;
+          document.getElementById('jobDescription').value = job.description;
+          showToast('Edit the fields and submit to update job', '#ffc107');
+          document.getElementById('jobForm').onsubmit = function (e) {
+              e.preventDefault();
+              const title = document.getElementById('jobTitle').value;
+              const description = document.getElementById('jobDescription').value;
+              fetch(`/api/recruiter/jobs/${job.id}`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ title, description })
+              })
+                  .then(res => res.json())
+                  .then(() => {
+                      renderJobs();
+                      showToast('Job Updated!', '#28a745');
+                      this.reset();
+                      this.onsubmit = defaultJobSubmit;
+                  });
+          };
+      }
+
+      function deleteJob(id) {
+          if (confirm('Delete this job?')) {
+              fetch(`/api/recruiter/jobs/${id}`, { method: 'DELETE' })
+                  .then(() => {
+                      renderJobs();
+                      showToast('Job Deleted!', '#dc3545');
+                  });
+          }
+      }
+
+      function defaultJobSubmit(e) {
+          e.preventDefault();
+          const title = document.getElementById('jobTitle').value;
+          const description = document.getElementById('jobDescription').value;
+          addJob(title, description);
+          this.reset();
+      }
+
+      document.getElementById('jobForm').onsubmit = defaultJobSubmit;
+      renderJobs();
+
+      // --- Applications ---
+      function renderApplications() {
+          const search = document.getElementById('search-applicant').value.toLowerCase();
+          const status = document.getElementById('filter-status').value;
+
+          fetch(`/api/recruiter/applications?search=${search}&status=${status}`)
+              .then(res => res.json())
+              .then(applications => {
+                  const list = document.getElementById('applications-list');
+                  list.innerHTML = '';
+                  applications.forEach(app => {
+                      const div = document.createElement('div');
+                      div.className = 'application';
+                      div.style.border = '2px solid #007bff';
+                      div.style.margin = '1rem 0';
+                      div.style.padding = '1rem';
+                      div.innerHTML = `
+                          <strong>${app.name}</strong><br>
+                          <span>Email: ${app.email}</span><br>
+                          <span>Resume: <a href="${app.resume}" target="_blank">Download</a></span><br>
+                          <span>Status: <b>${app.status}</b></span><br>
+                          <button class="button shortlist">Shortlist</button>
+                          <button class="button reject">Reject</button>
+                          <button class="button remove">Remove</button>
+                      `;
+                      div.querySelector('.shortlist').onclick = () => updateStatus(app.id, 'Shortlisted');
+                      div.querySelector('.reject').onclick = () => updateStatus(app.id, 'Rejected');
+                      div.querySelector('.remove').onclick = () => deleteApplication(app.id);
+                      list.appendChild(div);
+                  });
+              });
+      }
+
+      function updateStatus(appId, status) {
+          fetch(`/api/recruiter/applications/${appId}/status`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status })
+          })
+              .then(() => {
+                  renderApplications();
+                  showToast(`Application ${status}`, status === 'Shortlisted' ? '#28a745' : '#dc3545');
+              });
+      }
+
+      function deleteApplication(appId) {
+          if (confirm('Remove this application?')) {
+              fetch(`/api/recruiter/applications/${appId}`, { method: 'DELETE' })
+                  .then(() => {
+                      renderApplications();
+                      showToast('Application Removed', '#6c757d');
+                  });
+          }
+      }
+
+      // Export to CSV
+      document.getElementById('exportCsvBtn').onclick = () => {
+          window.location.href = '/api/recruiter/applications/export';
+      };
+
+      // Filters
+      document.getElementById('search-applicant').oninput = renderApplications;
+      document.getElementById('filter-status').onchange = renderApplications;
+
+      // Logout
+      document.getElementById('logoutBtn').onclick = function () {
+          if (confirm('Are you sure you want to log out?')) {
+              window.location.href = 'RecruiterLogin.html';
+          }
+      };
+
+renderApplications();
+</script>
+
+</body>
+</html>

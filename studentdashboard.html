@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #f4f7fd;
+    color: #333;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 250px;
+    background: #2f3e9e;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1rem;
+    transition: width 0.3s ease;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar h2 {
+    font-weight: 600;
+    margin-bottom: 2rem;
+    font-size: 22px;
+    text-align: center;
+  }
+
+  .nav-item {
+    cursor: pointer;
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    margin-bottom: 0.8rem;
+    font-weight: 600;
+    transition: background-color 0.2s;
+    user-select: none;
+  }
+
+  .nav-item:hover,
+  .nav-item.active {
+    background: #3f4ec1;
+  }
+
+  main {
+    flex-grow: 1;
+    padding: 2rem 3rem;
+    background: white;
+    box-shadow: 0 0 15px rgb(0 0 0 / 0.05);
+    border-radius: 8px;
+    margin: 2rem;
+    overflow-y: auto;
+  }
+
+  h1, h3 {
+    margin-top: 0;
+  }
+
+  form label {
+    display: block;
+    font-weight: 600;
+    margin: 0.8rem 0 0.4rem 0;
+  }
+
+  form input[type="text"],
+  form input[type="email"],
+  form textarea,
+  form select {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1.5px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    transition: border-color 0.2s ease-in-out;
+  }
+
+  form input[type="text"]:focus,
+  form input[type="email"]:focus,
+  form textarea:focus,
+  form select:focus {
+    border-color: #2f3e9e;
+    outline: none;
+  }
+
+  form textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  button {
+    margin-top: 1rem;
+    padding: 0.7rem 1.4rem;
+    background-color: #2f3e9e;
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  button:hover:not(:disabled) {
+    background-color: #4757d0;
+  }
+
+  button:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+  }
+
+  #logout-btn {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    z-index: 20;
+  }
+
+  /* Resume Section */
+  .resume-info {
+    margin-top: 1rem;
+    font-style: italic;
+    color: #555;
+  }
+
+  /* Jobs & Applications */
+  .job-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .job-item {
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    background: #fafafa;
+    box-shadow: 2px 2px 6px rgb(0 0 0 / 0.05);
+  }
+
+  .job-item h4 {
+    margin: 0 0 0.4rem 0;
+  }
+
+  .job-item p {
+    font-size: 14px;
+    margin: 0.3rem 0;
+    color: #555;
+  }
+
+  .job-actions {
+    margin-top: 0.8rem;
+  }
+
+  .status-label {
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .status-applied {
+    background-color: #aacbff;
+    color: #1a3a7a;
+  }
+  .status-review {
+    background-color: #ffd97a;
+    color: #664d00;
+  }
+  .status-accepted {
+    background-color: #a2f5a2;
+    color: #1a653a;
+  }
+  .status-rejected {
+    background-color: #f5a2a2;
+    color: #731a1a;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    body {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+      flex-direction: row;
+      padding: 0.5rem 0;
+      overflow-x: auto;
+    }
+    .sidebar h2 {
+      display: none;
+    }
+    .nav-item {
+      flex: 1;
+      margin: 0 0.2rem;
+      text-align: center;
+      padding: 0.8rem 0.5rem;
+      font-size: 14px;
+    }
+    main {
+      margin: 1rem;
+      padding: 1rem;
+    }
+  }
+  .section {
+    display: none;
+  }
+  .section.active {
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <nav class="sidebar">
+    <h2>Student Dashboard</h2>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem;">
+      <img id="nav-profile-pic" src="https://i.pravatar.cc/75?img=5" alt="Profile Picture" style="width:75px;height:75px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;box-shadow:0 2px 8px #0001;">
+    </div>
+    <div class="nav-item" data-section="overview">Overview</div>
+    <div class="nav-item active" data-section="profile">Profile</div>
+    <div class="nav-item" data-section="jobs">Jobs & Internships</div>
+    <div class="nav-item" data-section="applications">Application Status</div>
+    <button id="logout-btn" style="margin-top: auto; background-color: #d9534f;">Logout</button>
+  </nav>
+  <main>
+    <!-- Overview Section -->
+    <section id="overview-section" class="section" style="display:none; max-height: 80vh; overflow-y: auto;">
+      <h1>Welcome back!</h1>
+      <section class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:25px;margin-bottom:2rem;">
+        <article class="card" style="background:linear-gradient(135deg,#e0e7ff,#a5b4fc);border-radius:16px;padding:20px 25px;box-shadow:4px 4px 12px #bcc9f1,-4px -4px 8px #ffffff;">
+          <h3>Applications Submitted</h3>
+          <p id="overview-apps" style="font-size:2.2rem;font-weight:700;">0</p>
+        </article>
+        <article class="card" style="background:linear-gradient(135deg,#fef9c3,#fde68a);border-radius:16px;padding:20px 25px;box-shadow:4px 4px 12px #f7e9b6,-4px -4px 8px #ffffff;">
+          <h3>Interviews Scheduled</h3>
+          <p id="overview-interviews" style="font-size:2.2rem;font-weight:700;">0</p>
+        </article>
+        <article class="card" style="background:linear-gradient(135deg,#bbf7d0,#34d399);border-radius:16px;padding:20px 25px;box-shadow:4px 4px 12px #b6f7d7,-4px -4px 8px #ffffff;">
+          <h3>Offers Received</h3>
+          <p id="overview-offers" style="font-size:2.2rem;font-weight:700;">0</p>
+        </article>
+        <article class="card" style="background:linear-gradient(135deg,#fbcfe8,#f472b6);border-radius:16px;padding:20px 25px;box-shadow:4px 4px 12px #f7b6d7,-4px -4px 8px #ffffff;">
+          <h3>Saved Jobs</h3>
+          <p id="overview-saved" style="font-size:2.2rem;font-weight:700;">0</p>
+        </article>
+      </section>
+    </section>
+
+    <!-- Profile + Resume Section (Merged) -->
+    <section id="profile-section" class="section active">
+      <h1>Profile Management & Resume</h1>
+      <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;">
+        <img id="profile-pic" src="https://i.pravatar.cc/100?img=5" alt="Profile Picture" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #2f3e9e;" />
+        <div>
+          <label for="profile-pic-upload" style="font-weight:600;">Change Profile Picture</label>
+          <input type="file" id="profile-pic-upload" accept="image/*" style="display:block;margin-top:0.5rem;">
+        </div>
+      </div>
+      <form id="profile-form" autocomplete="off">
+        <label for="fullname">Full Name</label>
+        <input type="text" id="fullname" name="fullname" required placeholder="Enter your full name" />
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="Enter your email" />
+        <label for="education">Education</label>
+        <textarea id="education" name="education" placeholder="Enter your education details"></textarea>
+        <label for="skills">Skills (comma separated)</label>
+        <input type="text" id="skills" name="skills" placeholder="e.g. JavaScript, Python, HTML" />
+
+        <div style="margin-top:2rem;">
+          <h2 style="margin-bottom:0.5rem;">Resume Upload</h2>
+          <label for="resumeFile">Upload Resume (PDF, DOC, DOCX)</label>
+          <input type="file" id="resumeFile" name="resumeFile" accept=".pdf,.doc,.docx" style="display:block;margin-bottom:0.5rem;" />
+          <button type="button" id="upload-resume-btn" style="margin-bottom:0.5rem;">Upload Resume</button>
+          <div id="resume-info" class="resume-info"></div>
+          <button type="button" id="remove-resume-btn" style="display:none; margin-top:1rem; background-color:#d9534f;">Remove Resume</button>
+        </div>
+
+        <button type="submit" style="margin-top:2rem;">Save Profile</button>
+      </form>
+      <div id="profile-msg" style="margin-top:1rem; color:green; font-weight:600; display:none;">Profile saved!</div>
+    </section>
+
+    <!-- Jobs & Internships Section -->
+    <section id="jobs-section" class="section" style="display:none; max-height: 80vh; overflow-y: auto;">
+      <h1>Jobs & Internships</h1>
+      <ul id="job-list" class="job-list"></ul>
+      <div id="jobs-msg" style="color:green; font-weight:600; display:none; margin-top:1rem;"></div>
+
+      <!-- Example custom job listing with instant Apply button -->
+      <div style="border:1.5px solid #007bff;border-radius:7px;margin:1rem 0;padding:1rem;background:#f8f9fa;">
+        <strong>Frontend Developer</strong><br>
+        <span>Company: ABC Pvt Ltd</span><br>
+        <button onclick="applyToJob({ title: 'Frontend Developer', companyName: 'ABC Pvt Ltd' }, this)">Apply</button>
+      </div>
+    </section>
+
+    <!-- Application Status Section -->
+    <section id="applications-section" class="section" style="display:none; max-height: 80vh; overflow-y: auto;">
+      <h1>Application Status Tracking</h1>
+      <ul id="application-list" class="job-list"></ul>
+      <div id="applications-msg" style="margin-top:1rem; font-style:italic; color:#555;"></div>
+    </section>
+  </main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = {
+    overview: document.getElementById('overview-section'),
+    profile: document.getElementById('profile-section'),
+    jobs: document.getElementById('jobs-section'),
+    applications: document.getElementById('applications-section'),
+  };
+
+  const switchSection = (sectionName) => {
+    for (const key in sections) {
+      sections[key].style.display = key === sectionName ? 'block' : 'none';
+    }
+    navItems.forEach(item =>
+      item.classList.toggle('active', item.dataset.section === sectionName)
+    );
+  };
+
+  navItems.forEach(item =>
+    item.addEventListener('click', () => switchSection(item.dataset.section))
+  );
+
+  // Profile Logic
+  const profileForm = document.getElementById('profile-form');
+  const profileMsg = document.getElementById('profile-msg');
+
+  const loadProfile = () => {
+    const profileData = JSON.parse(localStorage.getItem('studentProfile')) || {};
+    profileForm.fullname.value = profileData.fullname || '';
+    profileForm.email.value = profileData.email || '';
+    profileForm.education.value = profileData.education || '';
+    profileForm.skills.value = profileData.skills || '';
+  };
+
+  profileForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const profileData = {
+      fullname: profileForm.fullname.value.trim(),
+      email: profileForm.email.value.trim(),
+      education: profileForm.education.value.trim(),
+      skills: profileForm.skills.value.trim(),
+    };
+    localStorage.setItem('studentProfile', JSON.stringify(profileData));
+    profileMsg.style.display = 'block';
+    setTimeout(() => (profileMsg.style.display = 'none'), 2500);
+  });
+
+  // Profile Picture Logic
+  const profilePic = document.getElementById('profile-pic');
+  const navProfilePic = document.getElementById('nav-profile-pic');
+  const profilePicUpload = document.getElementById('profile-pic-upload');
+
+  const loadProfilePic = () => {
+    const picData = localStorage.getItem('studentProfilePic');
+    profilePic.src = picData || 'https://i.pravatar.cc/100?img=5';
+    navProfilePic.src = picData || 'https://i.pravatar.cc/75?img=5';
+  };
+
+  profilePicUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      profilePic.src = evt.target.result;
+      navProfilePic.src = evt.target.result;
+      localStorage.setItem('studentProfilePic', evt.target.result);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Resume Logic
+  const resumeFileInput = document.getElementById('resumeFile');
+  const resumeInfo = document.getElementById('resume-info');
+  const removeResumeBtn = document.getElementById('remove-resume-btn');
+  const uploadResumeBtn = document.getElementById('upload-resume-btn');
+
+  const loadResume = () => {
+    const studentId = localStorage.getItem('loggedInStudentId');
+    if (!studentId) {
+      alert('Student not logged in.');
+      return;
+    }
+
+    fetch(`http://localhost:8081/api/student/resume/${studentId}`)
+      .then(res => {
+        if (res.ok) return res.json();
+        throw new Error();
+      })
+      .then(resume => {
+        resumeInfo.textContent = `Uploaded Resume: ${resume.fileName}`;
+        removeResumeBtn.style.display = 'inline-block';
+      })
+      .catch(() => {
+        resumeInfo.textContent = 'No resume uploaded yet.';
+        removeResumeBtn.style.display = 'none';
+      });
+  };
+
+  uploadResumeBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const file = resumeFileInput.files[0];
+    if (!file) return alert('Please select a file to upload.');
+
+    const studentId = localStorage.getItem('loggedInStudentId');
+    if (!studentId) return alert('Student ID not found. Please login again.');
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      fetch('http://localhost:8081/api/student/resume/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId,
+          fileName: file.name,
+          fileUrl: evt.target.result
+        })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to upload resume.');
+        return res.json();
+      })
+      .then(resume => {
+        resumeInfo.textContent = `Uploaded Resume: ${resume.fileName}`;
+        removeResumeBtn.style.display = 'inline-block';
+        alert('Resume uploaded successfully!');
+      })
+      .catch(err => alert(err.message));
+    };
+    reader.readAsDataURL(file);
+  });
+
+  removeResumeBtn.addEventListener('click', () => {
+    const studentId = localStorage.getItem('loggedInStudentId');
+    if (!studentId) return alert('Student ID not found. Please login again.');
+
+    fetch(`http://localhost:8081/api/student/resume/${studentId}`, { method: 'DELETE' })
+      .then(res => {
+        if (res.ok) {
+          resumeInfo.textContent = 'No resume uploaded yet.';
+          removeResumeBtn.style.display = 'none';
+          alert('Resume deleted successfully!');
+        } else {
+          alert('Failed to delete resume.');
+        }
+      })
+      .catch(err => alert('Network error: ' + err.message));
+  });
+
+  // Jobs and Applications
+  const jobListElem = document.getElementById('job-list');
+  const applicationListElem = document.getElementById('application-list');
+  const jobsMsg = document.getElementById('jobs-msg');
+  const applicationsMsg = document.getElementById('applications-msg');
+
+  let jobsData = [
+    { id: 1, title: 'Frontend Developer', companyName: 'TechieSoft', location: 'Remote', type: 'Internship', description: 'Work with React and Tailwind.' },
+    { id: 2, title: 'Backend Developer', companyName: 'DataWorks', location: 'New York', type: 'Full-Time', description: 'Build APIs and manage databases.' }
+  ];
+
+  const loadJobs = (appliedJobs = []) => {
+    jobListElem.innerHTML = '';
+
+    jobsData.forEach(job => {
+      const li = document.createElement('li');
+      li.className = 'job-item';
+      li.innerHTML = `
+        <h4>${job.title}</h4>
+        <p><strong>Company:</strong> ${job.companyName}</p>
+        <p><strong>Location:</strong> ${job.location}</p>
+        <p><strong>Type:</strong> ${job.type}</p>
+        <p>${job.description}</p>
+      `;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'job-actions';
+      const hasApplied = appliedJobs.some(app => app.jobTitle === job.title && app.companyName === job.companyName);
+
+      if (hasApplied) {
+        const status = document.createElement('span');
+        status.className = 'status-label status-applied';
+        status.textContent = 'Applied';
+        actionsDiv.appendChild(status);
+      } else {
+        const btn = document.createElement('button');
+        btn.textContent = 'Apply';
+        btn.onclick = function () { applyToJob(job, btn); };
+        actionsDiv.appendChild(btn);
+      }
+
+      li.appendChild(actionsDiv);
+      jobListElem.appendChild(li);
+    });
+  };
+
+  const loadApplications = () => {
+    const studentId = localStorage.getItem('loggedInStudentId');
+    if (!studentId) return;
+
+    fetch(`http://localhost:8081/api/student/application/${studentId}`)
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to load applications.');
+        return res.json();
+      })
+      .then(applications => {
+        renderApplications(applications);
+        loadJobs(applications);
+        updateOverview(applications);
+      })
+      .catch(err => alert(err.message));
+  };
+
+  const renderApplications = (applications) => {
+    applicationListElem.innerHTML = '';
+    if (!applications.length) {
+      applicationsMsg.textContent = 'You have not applied to any jobs yet.';
+      return;
+    }
+    applicationsMsg.textContent = '';
+
+    applications.forEach(app => {
+      const li = document.createElement('li');
+      li.className = 'job-item';
+      li.innerHTML = `
+        <h4>${app.jobTitle}</h4>
+        <p><strong>Company:</strong> ${app.companyName}</p>
+        <p>Status: <span class="status-label status-applied">Applied</span></p>
+      `;
+      applicationListElem.appendChild(li);
+    });
+  };
+
+  const applyToJob = (job, buttonElement) => {
+    const studentId = localStorage.getItem('loggedInStudentId');
+    if (!studentId) return alert('Student not logged in.');
+    if (!job || !job.title || !job.companyName) return alert('Job details are missing.');
+
+    fetch('http://localhost:8081/api/student/application/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        studentId,
+        jobTitle: job.title,
+        companyName: job.companyName
+      })
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('Failed to apply for job.');
+      return res.json();
+    })
+    .then(() => {
+      alert('Application submitted successfully!');
+      buttonElement.textContent = "Applied";
+      buttonElement.disabled = true;
+      buttonElement.style.backgroundColor = "#6c757d";
+      buttonElement.style.cursor = "default";
+      loadApplications();
+    })
+    .catch(err => alert(err.message));
+  };
+
+  const updateOverview = (applications) => {
+    document.getElementById('overview-apps').textContent = applications.length;
+    document.getElementById('overview-interviews').textContent = '0';
+    document.getElementById('overview-offers').textContent = '0';
+    document.getElementById('overview-saved').textContent = '0';
+  };
+
+  const reloadAll = () => {
+    loadProfilePic();
+    loadProfile();
+    loadResume();
+    loadApplications();
+  };
+
+  // Initial load
+  reloadAll();
+});
+
+// Logout
+document.getElementById('logout-btn').addEventListener('click', () => {
+  localStorage.clear();
+  alert('You have been logged out.');
+  window.location.href = "StudentLogin.html";
+});
+
+
+</script>
+</body>
+</html>

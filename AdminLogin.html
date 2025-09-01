@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="shortcut icon" type="X-icon" href="zidio1.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Admin Login</title>
+<style>
+    /* Background gradient */
+    body {
+        margin: 0;
+        background: linear-gradient(to top right, #6b46c1, #5a67d8, #4299e1);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+            Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Container for the form */
+    .container {
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        width: 100%;
+        max-width: 350px;
+        color: white;
+        box-sizing: border-box;
+    }
+
+    /* Header */
+    h1 {
+        font-size: 1.875rem; /* 3xl */
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+
+    /* Form groups spacing */
+    form > div {
+        margin-bottom: 1rem;
+    }
+
+    /* Labels */
+    label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+        user-select: none;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="password"] {
+        width: 100%;
+        border-radius: 0.375rem;
+        padding: 0.5rem 0.75rem;
+        border: none;
+        outline: none;
+        box-sizing: border-box;
+        font-size: 1rem;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Input focus */
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    input[type="password"]:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.6); /* Indigo ring */
+    }
+
+    /* Error messages */
+    .error-text {
+        color: #f56565;
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        min-height: 1rem;
+    }
+
+    /* CAPTCHA container */
+    .captcha-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .captcha-display {
+        background-color: #2b6cb0;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-weight: 600;
+        font-size: 1.125rem;
+        color: white;
+        user-select: none;
+        min-width: 5.5rem;
+        text-align: center;
+    }
+
+    /* Refresh CAPTHCA button */
+    #refreshCaptcha {
+        background: transparent;
+        border: none;
+        color: #63b3ed;
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+        transition: color 0.3s ease, transform 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+    }
+    #refreshCaptcha:hover {
+        color: #ebf8ff;
+        transform: rotate(90deg);
+    }
+    #refreshCaptcha:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        border-radius: 0.375rem;
+    }
+
+    /* Submit button */
+    button[type="submit"] {
+        width: 100%;
+        padding: 0.75rem;
+        background-color: #5a67d8;
+        border: none;
+        border-radius: 0.375rem;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        user-select: none;
+        box-sizing: border-box;
+    }
+
+    button[type="submit"]:hover {
+        background-color: #4c51bf;
+    }
+    button[type="submit"]:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.5);
+    }
+
+    @media (max-width: 400px) {
+        .container {
+            max-width: 90vw;
+            padding: 1.5rem;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container" role="main" aria-label="Admin Login form">
+        <h1>Admin Login</h1>
+        <form id="loginForm" novalidate>
+            <div>
+                <label for="empid">Employee ID:</label>
+                <input
+                    type="text"
+                    id="empid"
+                    name="empid"
+                    required
+                    placeholder="Enter Employee ID"
+                    aria-describedby="empidError"
+                    autocomplete="username"
+                />
+                <p class="error-text" id="empidError" aria-live="polite"></p>
+            </div>
+            <div>
+                <label for="dob">DOB:</label>
+                <input
+                    type="date"
+                    id="dob"
+                    name="dob"
+                    required
+                    aria-describedby="dobError"
+                    autocomplete="bday"
+                />
+                <p class="error-text" id="dobError" aria-live="polite"></p>
+            </div>
+            <div>
+                <label for="password">Password:</label>
+                <div style="position:relative;">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        placeholder="Enter Password"
+                        aria-describedby="passwordError"
+                        autocomplete="current-password"
+                        style="padding-right:2.5rem;"
+                    />
+                    <span id="togglePassword" style="position:absolute;top:50%;right:0.75rem;transform:translateY(-50%);cursor:pointer;color:#63b3ed;font-size:1.2rem;">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                <p class="error-text" id="passwordError" aria-live="polite"></p>
+            </div>
+            <div>
+                <label for="captcha">CAPTCHA:</label>
+                <div class="captcha-container">
+                    <div id="captchaDisplay" class="captcha-display" aria-live="polite" aria-atomic="true"></div>
+                    <button
+                        type="button"
+                        id="refreshCaptcha"
+                        aria-label="Refresh CAPTCHA"
+                    >
+                        &orarr;
+                    </button>
+                </div>
+                <input
+                    type="text"
+                    id="captcha"
+                    name="captcha"
+                    required
+                    placeholder="Enter CAPTCHA result"
+                    aria-describedby="captchaError"
+                    autocomplete="off"
+                />
+                <p class="error-text" id="captchaError" aria-live="polite"></p>
+            </div>
+            <button type="submit">Log In</button>
+        </form>
+    </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+<script>
+    (function () {
+        const loginForm = document.getElementById("loginForm");
+        const empidInput = document.getElementById("empid");
+        const dobInput = document.getElementById("dob");
+        const passwordInput = document.getElementById("password");
+        const captchaDisplay = document.getElementById("captchaDisplay");
+        const captchaInput = document.getElementById("captcha");
+        const refreshCaptchaBtn = document.getElementById("refreshCaptcha");
+
+        const empidError = document.getElementById("empidError");
+        const dobError = document.getElementById("dobError");
+        const passwordError = document.getElementById("passwordError");
+        const captchaError = document.getElementById("captchaError");
+
+        let currentCaptchaAnswer = null;
+
+        // Set max date for DOB to today
+        const maxDateString = new Date().toISOString().split("T")[0];
+        dobInput.setAttribute("max", maxDateString);
+
+        function generateCaptcha() {
+            const num1 = Math.floor(Math.random() * 20) + 1;
+            const num2 = Math.floor(Math.random() * 20) + 1;
+            const operator = Math.random() < 0.5 ? "+" : "-";
+
+            const question = operator === "+" ? `${num1} + ${num2}` : `${Math.max(num1, num2)} - ${Math.min(num1, num2)}`;
+            const answer = operator === "+" ? num1 + num2 : Math.abs(num1 - num2);
+
+            captchaDisplay.textContent = question;
+            currentCaptchaAnswer = answer;
+            captchaInput.value = "";
+            captchaError.textContent = "";
+        }
+
+        function validateForm() {
+            let valid = true;
+            empidError.textContent = "";
+            dobError.textContent = "";
+            passwordError.textContent = "";
+            captchaError.textContent = "";
+
+            if (!empidInput.value.trim()) {
+                empidError.textContent = "Employee ID is required.";
+                valid = false;
+            } else if (!/^[a-zA-Z0-9]+$/.test(empidInput.value)) {
+                empidError.textContent = "Employee ID must be alphanumeric.";
+                valid = false;
+            }
+
+            if (!dobInput.value) {
+                dobError.textContent = "Date of Birth is required.";
+                valid = false;
+            } else {
+                const dobDate = new Date(dobInput.value);
+                const now = new Date();
+                if (dobDate > now) {
+                    dobError.textContent = "Date of Birth cannot be in the future.";
+                    valid = false;
+                }
+            }
+
+            if (!passwordInput.value.trim()) {
+                passwordError.textContent = "Password is required.";
+                valid = false;
+            } else if (passwordInput.value.length < 6) {
+                passwordError.textContent = "Password must be at least 6 characters long.";
+                valid = false;
+            }
+
+            if (!captchaInput.value.trim()) {
+                captchaError.textContent = "CAPTCHA answer is required.";
+                valid = false;
+            } else if (!/^[0-9]+$/.test(captchaInput.value)) {
+                captchaError.textContent = "CAPTCHA answer must be numeric.";
+                valid = false;
+            } else if (parseInt(captchaInput.value, 10) !== currentCaptchaAnswer) {
+                captchaError.textContent = "CAPTCHA answer is incorrect.";
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        loginForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            if (validateForm()) {
+                try {
+                    const response = await fetch("http://localhost:8081/admin/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            username: empidInput.value.trim(),                            
+                            password: passwordInput.value
+                        })
+                    });
+
+                    if (response.ok) {
+                        alert("Admin login successful!");
+                        window.location.href = "adminPanel.html";
+                    } else {
+                        const errorMsg = await response.text();
+                        alert("Login failed: " + errorMsg);
+                        generateCaptcha(); // Refresh captcha on failure
+                    }
+                } catch (error) {
+                    alert("Network error: " + error.message);
+                    generateCaptcha(); // Refresh captcha on error
+                }
+            }
+        });
+
+        refreshCaptchaBtn.addEventListener("click", generateCaptcha);
+
+        // Password show/hide toggle
+        const togglePassword = document.getElementById("togglePassword");
+        togglePassword.addEventListener("click", function () {
+            const pwd = document.getElementById("password");
+            const icon = this.querySelector("i");
+            if (pwd.type === "password") {
+                pwd.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                pwd.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        });
+
+        // Generate captcha initially
+        generateCaptcha();
+})();
+
+</script>
+</body>
+</html>
